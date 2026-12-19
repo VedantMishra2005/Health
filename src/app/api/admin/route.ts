@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { who } from "@/lib/auth";
+import { who, notifyAdmin } from "@/lib/auth";
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Math.random().toString(36).slice(2, 5);
 const num = (v: any) => Number(v) || 0;
 export async function POST(req: Request) {
@@ -56,6 +56,7 @@ export async function POST(req: Request) {
       r = await db.from("lab_test_offerings").upsert({ lab_id: b.lab_id, test_id: b.test_id, partner_rate: num(b.partner_rate), selling_price: num(b.selling_price), collection_charge: num(b.collection_charge), report_hours: num(b.report_hours) || 24, is_active: true }, { onConflict: "lab_id,test_id" }); break;
     case "updateOffering": r = await db.from("lab_test_offerings").update({ partner_rate: num(b.partner_rate), selling_price: num(b.selling_price), report_hours: num(b.report_hours) || 24 }).eq("id", b.id); break;
     case "toggleOffering": r = await db.from("lab_test_offerings").update({ is_active: !!b.value }).eq("id", b.id); break;
+    case "testAlert": { const n = await notifyAdmin("HEALTHSETU test alert. Agar ye message aaya to alerts sahi chal rahe hain."); return NextResponse.json({ ok: true, sent: n.sent, note: n.note }); }
     case "saveDiscount": r = await db.from("platform_settings").upsert({ key: "discount", value: { percent: Math.min(Math.max(num(b.percent), 0), 90), active: !!b.active } }); break;
     case "addAdmin": {
       const { data: us } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });

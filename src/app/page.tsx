@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Droplets, ArrowRight, Check, Search, Scale, Home as HomeIcon, FileText, ShieldCheck, Phone, IndianRupee, Sparkles } from "lucide-react";
+import SearchBar from "@/components/SearchBar";
 import { supabasePublic } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic"; export const fetchCache = "force-no-store"; export const revalidate = 0;
 const short = (n: string) => n.split(" (")[0];
@@ -23,7 +24,7 @@ export default async function Home() {
           {disc > 0 && <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-1.5 text-sm font-extrabold text-[#123047]"><Sparkles size={16} /> Sabhi tests par {disc}% OFF</p>}
           <h1 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">Same test.<br />Different labs.<br /><span className="text-[#5eead4]">Pick the best price.</span></h1>
           <p className="mt-5 max-w-md text-lg text-slate-300">Book diagnostic tests from trusted partner laboratories with convenient home sample collection.</p>
-          <form action="/tests" className="mt-8 flex max-w-md overflow-hidden rounded-2xl bg-white p-1.5"><input name="q" placeholder="Search CBC, LFT, Thyroid..." className="min-w-0 flex-1 px-4 text-[#263238] outline-none" /><button className="btn !rounded-xl">Search</button></form>
+          <SearchBar variant="hero" />
           <div className="mt-4 flex flex-wrap gap-2">{popularTests.slice(0, 8).map(t => <Link key={t.name} href={`/tests?q=${encodeURIComponent(short(t.name))}`} className="rounded-full border border-white/20 px-3 py-1 text-sm hover:bg-white/10">{short(t.name)}</Link>)}</div>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">{["Home sample collection", "Compare lab prices", "Reports online"].map(t => <span key={t} className="inline-flex items-center gap-1.5"><Check size={16} className="text-[#5eead4]" />{t}</span>)}</div></div>
         <div className="rounded-3xl bg-white p-5 text-[#263238] shadow-2xl">

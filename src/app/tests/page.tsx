@@ -1,8 +1,9 @@
+import SearchBar from "@/components/SearchBar";
 import { supabasePublic } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic"; export const fetchCache = "force-no-store"; export const revalidate = 0;
 export default async function Tests({ searchParams }: { searchParams: { q?: string; sort?: string } }) {
   const q = (searchParams.q ?? "").replace(/[%,()]/g, "").trim();
-  let query = supabasePublic().from("public_offerings").select("*");
+  let query = supabasePublic().from("public_offerings").select("id,test_id,test_name,lab_name,location,selling_price,original_price,discount_percent,report_hours,home_collection,lab_visit,preparation");
   if (q) query = query.or(`test_name.ilike.%${q}%,category.ilike.%${q}%,lab_name.ilike.%${q}%,location.ilike.%${q}%`);
   const sort = searchParams.sort;
   query = sort === "report" ? query.order("report_hours") : query.order("selling_price", { ascending: sort !== "price_desc" }).order("lab_name");
@@ -11,9 +12,7 @@ export default async function Tests({ searchParams }: { searchParams: { q?: stri
   return (
     <main className="mx-auto max-w-4xl p-4">
       <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#123047]">Find a test, compare labs</h1>
-      <form className="my-5 flex flex-col gap-2 sm:flex-row"><input name="q" defaultValue={q} placeholder="Search tests like CBC, LFT, Thyroid..." className="inp flex-1" />
-        <select name="sort" defaultValue={sort} className="inp sm:!w-auto"><option value="price_asc">Price: Low to High</option><option value="price_desc">Price: High to Low</option><option value="report">Report time</option></select>
-        <button className="btn">Search</button></form>
+      <SearchBar q={q} sort={sort ?? "price_asc"} />
       {error && <p className="text-red-700">Could not load tests. Please try again.</p>}
       {data?.length === 0 && <p className="card">No tests found{q && ` for "${q}"`}. Try a different name.</p>}
       <ul className="grid gap-3">{data?.map(o => (
