@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 const STATUS = ["pending", "confirmed", "collection_assigned", "sample_collected", "handed_over", "report_ready", "completed", "cancelled"];
@@ -10,10 +10,12 @@ export default function Admin() {
   const call = useCallback(async (action: string, p: any = {}, t = tok) => { const r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t }, body: JSON.stringify({ action, ...p }) }); const j = await r.json(); if (!r.ok) { setMsg(j.error || "Error"); return null; } return j; }, [tok]);
   const load = useCallback(async (t: string) => { const j = await call("overview", {}, t); if (j) setD(j); }, [call]);
   useEffect(() => { supabaseBrowser().auth.getSession().then(({ data }) => { if (!data.session) { router.push("/login?next=/admin"); return; } setTok(data.session.access_token); load(data.session.access_token); }); }, []);
-  async function act(action: string, p: any) { setMsg(""); const j = await call(action, p); if (j) { setMsg("Saved"); await load(tok); } return j; }
+  const busyRef = useRef(false); const [busy, setBusy] = useState(false);
+  async function act(action: string, p: any) { if (busyRef.current) return null; busyRef.current = true; setBusy(true); setMsg(""); try { const j = await call(action, p); if (j) { setMsg("Saved"); await load(tok); } return j; } finally { busyRef.current = false; setBusy(false); } }
   const submit = (action: string) => async (e: any) => { e.preventDefault(); const f = e.currentTarget; const o = Object.fromEntries(new FormData(f) as any); if (await act(action, o)) f.reset(); };
   useEffect(() => { if (!tok) return; const i = setInterval(() => load(tok), 30000); return () => clearInterval(i); }, [tok, load]);
   useEffect(() => { if (d) { const n = d.bookings.filter((x: any) => x.status === "pending").length; document.title = n ? `(${n}) HEALTHSETU Admin` : "HEALTHSETU Admin"; } }, [d]);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(""), 4000); return () => clearTimeout(t); }, [msg]);
   if (!d) return <p className="p-6">{msg || "Loading..."}</p>;
   const live = d.bookings.filter((b: any) => b.status !== "cancelled"); const today = new Date().toISOString().slice(0, 10);
   const revenue = live.reduce((s: number, b: any) => s + Number(b.selling_price), 0); const profit = live.reduce((s: number, b: any) => s + Number(b.selling_price) - Number(b.partner_cost) - Number(b.collection_cost) - Number(b.other_expenses), 0);
@@ -22,7 +24,7 @@ export default function Admin() {
   return (<main className="mx-auto max-w-6xl p-4">
     <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">{cards.map(([k, v]) => <div key={String(k)} className="card !p-4"><p className="text-xs text-slate-500">{k}</p><p className="text-xl font-bold text-[#123047]">{v}</p></div>)}</div>
     <div className="mt-6 flex gap-2 overflow-x-auto whitespace-nowrap border-b">{tabs.map(t => <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 capitalize ${tab === t ? "border-b-2 border-[#0D9488] font-semibold text-[#0D9488]" : "text-slate-500"}`}>{t === "prices" ? "Lab prices" : t === "offers" ? "Home & offers" : t}</button>)}</div>
-    {msg && <p className="mt-3 text-sm rounded-lg bg-[#F5FAF9] p-2">{msg}</p>}
+    {(msg || busy) && <div className="fixed inset-x-4 bottom-4 z-50 rounded-xl bg-[#123047] p-3 text-center text-sm text-white shadow-xl">{busy ? "Saving..." : msg}</div>}{busy && <div className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-[#0D9488]" />}
 
     {tab === "bookings" && <div className="mt-4 grid gap-3">{d.bookings.length === 0 && <p>No bookings yet.</p>}{d.bookings.map((b: any) => {
       const p = Array.isArray(b.booking_patients) ? b.booking_patients[0] : b.booking_patients; const o = b.lab_test_offerings; const asg = b.collection_assignments?.[0]; const st = d.staff.find((s: any) => s.id === asg?.staff_id);

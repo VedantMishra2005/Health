@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { HeartPulse, Menu, X } from "lucide-react";
+import { SUPPORT_PHONE, SUPPORT_TEL } from "@/lib/site";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 export default function Header() {
   const router = useRouter(); const [open, setOpen] = useState(false); const [user, setUser] = useState<string | null>(null); const [role, setRole] = useState<string | null>(null);
@@ -19,6 +20,7 @@ export default function Header() {
   const links = (<>
     <Link href="/" onClick={go} className={link}>Home</Link>
     <Link href="/tests" onClick={go} className={link}>Book a Test</Link>
+    <a href={SUPPORT_TEL} className={link}>Call {SUPPORT_PHONE}</a>
     {user && <Link href="/my-bookings" onClick={go} className={link}>My Bookings</Link>}
     {role === "admin" && <Link href="/admin" onClick={go} className="block whitespace-nowrap rounded-lg bg-[#0D9488] px-3 py-3 font-semibold md:py-1.5">Admin Panel</Link>}
     {role === "staff" && <Link href="/staff" onClick={go} className="block whitespace-nowrap rounded-lg bg-[#0D9488] px-3 py-3 font-semibold md:py-1.5">My Collections</Link>}

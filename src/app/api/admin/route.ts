@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { who, notifyAdmin } from "@/lib/auth";
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Math.random().toString(36).slice(2, 5);
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
     default: return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   }
   if (r?.error) return NextResponse.json({ error: r.error.message }, { status: 400 });
+  revalidateTag("offers"); revalidatePath("/");
   await log(b.action, "admin", String(b.id ?? b.booking_id ?? ""));
   return NextResponse.json({ ok: true });
 }

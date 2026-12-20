@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Droplets, ArrowRight, Check, Search, Scale, Home as HomeIcon, FileText, ShieldCheck, Phone, IndianRupee, Sparkles } from "lucide-react";
+import { SUPPORT_PHONE, SUPPORT_TEL } from "@/lib/site";
 import SearchBar from "@/components/SearchBar";
-import { supabasePublic } from "@/lib/supabase/server";
-export const dynamic = "force-dynamic"; export const fetchCache = "force-no-store"; export const revalidate = 0;
+import { supabaseStatic } from "@/lib/supabase/server";
+export const revalidate = 120;
 const short = (n: string) => n.split(" (")[0];
 export default async function Home() {
-  const db = supabasePublic();
+  const db = supabaseStatic();
   const [{ data: all }, { data: st }, { data: cbc }] = await Promise.all([
     db.from("public_offerings").select("test_name,test_slug,selling_price,discount_percent"),
     db.from("platform_settings").select("key,value").in("key", ["offers", "popular"]),
@@ -53,6 +54,6 @@ export default async function Home() {
       {[[IndianRupee, "One clear price", "The price you see is the price you pay."], [ShieldCheck, "Reports stay private", "Only you can open your reports."], [Phone, "We coordinate everything", "Booking, collection and report delivery in one place."]].map(([I, t, s]: any) => <div key={t} className="card"><I className="text-[#0D9488]" /><h3 className="mt-2 font-bold">{t}</h3><p className="text-sm text-slate-600">{s}</p></div>)}</div></section>
     <section className="mx-auto max-w-3xl px-4 py-16"><h2 className="text-3xl font-extrabold tracking-tight text-[#123047]">Questions</h2>
       {[["Who collects my sample?", "A trained collection professional assigned by HEALTHSETU comes to your address."], ["Who runs the test?", "Your selected partner laboratory. HEALTHSETU is not a laboratory."], ["How do I get my report?", "It appears in My Bookings once the lab report is received and verified."]].map(([q, a]) => <details key={q} className="card mt-3 !p-4"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-2 text-slate-600">{a}</p></details>)}</section>
-    <section className="mx-auto max-w-6xl px-4"><div className="rounded-3xl bg-gradient-to-br from-[#0D9488] to-[#123047] p-8 text-white md:p-12"><h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Ghar baithe apna test book karein</h2><p className="mt-2 max-w-lg text-white/80">Lab compare karein, slot chunein, baaki hum sambhal lenge.</p><Link href="/tests" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-[#123047]">Book a test <ArrowRight size={18} /></Link></div></section>
+    <section className="mx-auto max-w-6xl px-4"><div className="rounded-3xl bg-gradient-to-br from-[#0D9488] to-[#123047] p-8 text-white md:p-12"><h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">Ghar baithe apna test book karein</h2><p className="mt-2 max-w-lg text-white/80">Lab compare karein, slot chunein, baaki hum sambhal lenge.</p><Link href="/tests" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-[#123047]">Book a test <ArrowRight size={18} /></Link><a href={SUPPORT_TEL} className="ml-3 mt-6 inline-flex items-center gap-2 rounded-xl border border-white/40 px-6 py-3 font-bold">Call: {SUPPORT_PHONE}</a></div></section>
   </main>);
 }

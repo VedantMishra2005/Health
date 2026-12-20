@@ -15,10 +15,9 @@ function Form() {
   }, [id]);
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   async function submit(e: any) {
-    e.preventDefault(); setErr("");
+    e.preventDefault(); if (busy) return; setErr(""); setBusy(true);
     const sb = supabaseBrowser(); const { data: { session } } = await sb.auth.getSession();
-    if (!session) { router.push("/login?next=" + encodeURIComponent("/booking?offering=" + id)); return; }
-    setBusy(true);
+    if (!session) { setBusy(false); router.push("/login?next=" + encodeURIComponent("/booking?offering=" + id)); return; }
     const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
       body: JSON.stringify({ offeringId: id, promoId: promo ? promoId : undefined, date: f.date, slot: f.slot, collection: f.collection, payment: f.payment, consent: f.consent,
         patient: { name: f.name, mobile: f.mobile, email: f.email, age: Number(f.age), gender: f.gender },
@@ -55,12 +54,7 @@ function Form() {
         <input placeholder="Clinic/Hospital name" className={inp} value={f.clinic} onChange={set("clinic")} />
         <input placeholder="Location" className={inp} value={f.rloc} onChange={set("rloc")} /></>}
       <textarea placeholder="Additional notes (optional)" className={inp} value={f.notes} onChange={set("notes")} />
-      <label className="font-medium">Payment</label>
-      <select className={inp} value={f.payment} onChange={set("payment")}>
-        {cfg?.full_online && <option value="full_online">Full online payment</option>}
-        {cfg?.advance && <option value="advance_online">Advance online ({cfg.advance_percent}%)</option>}
-        {cfg?.cash && <option value="cash">Cash on collection</option>}</select>
-      {f.payment !== "cash" && <p className="text-sm bg-yellow-50 border border-yellow-300 rounded p-2">Online payment abhi automatic nahi hai. Booking ke baad hamari team aapse payment ke liye sampark karegi.</p>}
+      <p className="rounded-xl bg-[#F5FAF9] p-3 text-sm"><b>Payment:</b> Sample collection ke time karein.</p>
       <label className="flex gap-2 text-sm"><input type="checkbox" required checked={f.consent} onChange={set("consent")} /> I accept the Terms and Privacy Policy and consent to my data being used for this booking.</label>
       {err && <p className="text-red-700 text-sm">{err}</p>}
       <button disabled={busy} className="bg-[#0D9488] text-white rounded-lg p-3 disabled:opacity-60">{busy ? "Booking..." : "Confirm booking"}</button></form></main>);

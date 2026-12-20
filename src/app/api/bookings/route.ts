@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "That collection type is not offered for this test." }, { status: 400 });
 
   const { data: s } = await db.from("platform_settings").select("value").eq("key", "payments").single();
-  const cfg = s?.value as any; const enabled = { full_online: cfg.full_online, advance_online: cfg.advance, cash: cfg.cash };
+  const cfg = s?.value as any; const enabled: Record<string, boolean> = { full_online: false, advance_online: false, cash: true };
   if (!enabled[b.payment]) return NextResponse.json({ error: "That payment option is unavailable." }, { status: 400 });
 
   let base = Number(o.selling_price);

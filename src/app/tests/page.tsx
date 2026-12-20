@@ -1,9 +1,8 @@
 import SearchBar from "@/components/SearchBar";
-import { supabasePublic } from "@/lib/supabase/server";
-export const dynamic = "force-dynamic"; export const fetchCache = "force-no-store"; export const revalidate = 0;
+import { supabaseStatic } from "@/lib/supabase/server";
 export default async function Tests({ searchParams }: { searchParams: { q?: string; sort?: string } }) {
   const q = (searchParams.q ?? "").replace(/[%,()]/g, "").trim();
-  let query = supabasePublic().from("public_offerings").select("id,test_id,test_name,lab_name,location,selling_price,original_price,discount_percent,report_hours,home_collection,lab_visit,preparation");
+  let query = supabaseStatic().from("public_offerings").select("id,test_id,test_name,lab_name,location,selling_price,original_price,discount_percent,report_hours,home_collection,lab_visit,preparation");
   if (q) query = query.or(`test_name.ilike.%${q}%,category.ilike.%${q}%,lab_name.ilike.%${q}%,location.ilike.%${q}%`);
   const sort = searchParams.sort;
   query = sort === "report" ? query.order("report_hours") : query.order("selling_price", { ascending: sort !== "price_desc" }).order("lab_name");
